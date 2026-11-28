@@ -165,9 +165,10 @@
 .custom-data-ticker {
   background-color: #306d29 !important;
   border-bottom: 1px solid #306d29 !important;
+  color: #ffffff !important;
 }
 .custom-data-ticker span {
-  color: rgba(255, 255, 255, 0.8) !important;
+  color: #ffffff !important;
 }
 
 /* ── More Button ── */
