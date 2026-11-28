@@ -144,14 +144,15 @@ export default function CommandSidebar({ activeCategory, onCategoryChange, searc
               to="/blog"
               onClick={() => onMobileClose?.()}
               className={cn(
-                "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono font-bold tracking-[0.12em] transition-all duration-200 border",
+                "w-full flex items-center gap-2.5 px-2.5 py-2 rounded text-xs font-mono transition-all duration-200",
                 isBlogActive
-                  ? "bg-primary/15 border-primary/40 text-primary shadow-sm"
-                  : "bg-secondary/40 border-border text-foreground/85 hover:bg-accent hover:text-foreground"
+                  ? "sidebar-active-item font-semibold shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent"
               )}
             >
-              <BookOpen className="w-4 h-4 flex-shrink-0" />
-              <span className="flex-1 text-left">BLOG &amp; CẨM NANG</span>
+              <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="flex-1 text-left tracking-wide">Blog &amp; Cẩm nang</span>
+              {isBlogActive && <ChevronRight className="w-3 h-3 flex-shrink-0" />}
             </Link>
 
             <Link
