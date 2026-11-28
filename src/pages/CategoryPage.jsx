@@ -102,7 +102,7 @@ export default function CategoryPage() {
         title={pageTitle}
         description={guide.subtitle}
         canonicalPath={canonicalPath}
-        robots={filteredTools.length === 0 ? 'noindex, follow' : 'index, follow'}
+        robots={filteredTools.length === 0 || pricingFilter ? 'noindex, follow' : 'index, follow'}
         jsonLd={jsonLd}
       />
 

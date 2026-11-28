@@ -1,5 +1,14 @@
 import { removeVietnameseTones } from './utils.js';
 
+// Exclude broken test records and tools that conflict with Google Publisher Policies
+// (deepfake/face-swap, AI-detector bypass/academic cheating, YouTube/social video downloaders).
+export const EXCLUDED_TOOL_IDS = new Set([168, 149, 210, 365, 371]);
+
+export function isAllowedTool(tool) {
+  if (!tool) return false;
+  return !EXCLUDED_TOOL_IDS.has(Number(tool.id));
+}
+
 export function slugifyText(text = '') {
   return removeVietnameseTones(String(text || ''))
     .toLowerCase()

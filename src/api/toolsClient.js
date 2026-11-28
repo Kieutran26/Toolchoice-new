@@ -1,4 +1,4 @@
-import { getSafeWebsiteUrl } from '../lib/tool-content.js';
+import { getSafeWebsiteUrl, isAllowedTool } from '../lib/tool-content.js';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://rwphopolciuwrmmzztpm.supabase.co';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3cGhvcG9sY2l1d3JtbXp6dHBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwODYxNDcsImV4cCI6MjA3ODY2MjE0N30._O7Q0NsrEXNDcUbc_xBJwpt_FDBIkiiwErxXFWyJCro';
 import { adminJson, adminRequest, uploadAdminImage } from './adminClient';
@@ -113,7 +113,7 @@ export function normalizeTool(tool) {
 }
 
 const INITIAL_NORMALIZED_TOOLS = Array.isArray(toolsSnapshot)
-  ? toolsSnapshot.map(normalizeTool).filter((t) => t.id !== 168)
+  ? toolsSnapshot.map(normalizeTool).filter(isAllowedTool)
   : [];
 
 export function getInitialTools() {
@@ -144,7 +144,7 @@ export async function listTools(limit = 200) {
     }
 
     const tools = await response.json();
-    return tools.map(normalizeTool).filter(t => t.id !== 168);
+    return tools.map(normalizeTool).filter(isAllowedTool);
   } catch (err) {
     if (INITIAL_NORMALIZED_TOOLS.length > 0) return INITIAL_NORMALIZED_TOOLS;
     throw err;

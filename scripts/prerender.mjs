@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BLOG_POSTS } from '../src/data/blog-posts.js';
 import { CATEGORY_EDITORIAL_GUIDES } from '../src/data/category-guides.js';
-import { buildToolEditorialReview, getToolSlug, getPricingLabelVi, getSafeWebsiteUrl } from '../src/lib/tool-content.js';
+import { buildToolEditorialReview, getToolSlug, getPricingLabelVi, getSafeWebsiteUrl, isAllowedTool } from '../src/lib/tool-content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -143,12 +143,13 @@ function renderSharedFooterHtml() {
   `;
 }
 
-function buildPageHtml(templateHtml, { title, description, canonicalPath, ogType = 'website', ogImage = `${SITE_ORIGIN}/logo.png`, jsonLd, bodyHtml }) {
+function buildPageHtml(templateHtml, { title, description, canonicalPath, robots = 'index, follow', ogType = 'website', ogImage = `${SITE_ORIGIN}/logo.png`, jsonLd, bodyHtml }) {
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '')}`;
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safeCanonical = escapeHtml(canonicalUrl);
   const safeOgImage = escapeHtml(ogImage);
+  const safeRobots = escapeHtml(robots);
 
   let html = templateHtml;
 
@@ -156,6 +157,10 @@ function buildPageHtml(templateHtml, { title, description, canonicalPath, ogType
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${safeDesc}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="robots" content="${safeRobots}" />`
   );
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
@@ -255,7 +260,7 @@ function main() {
   const rawSnapshot = JSON.parse(
     fs.readFileSync(path.join(ROOT_DIR, 'src/data/tools-snapshot.json'), 'utf8')
   );
-  const tools = rawSnapshot.map(normalizeTool).filter((t) => t.id !== 168);
+  const tools = rawSnapshot.map(normalizeTool).filter(isAllowedTool);
 
   const sitemapUrls = new Set([
     `${SITE_ORIGIN}/`,
@@ -357,12 +362,12 @@ function main() {
   for (const pr of pricingRoutes) {
     const prTools = tools.filter((t) => t.pricing === pr.key);
     const routePath = `/pricing/${pr.slug}`;
-    sitemapUrls.add(`${SITE_ORIGIN}${routePath}`);
 
     const prHtml = buildPageHtml(templateHtml, {
       title: `Danh sách công cụ ${pr.label} — Danh mục theo nhãn giá | Toolchoice`,
       description: `Tổng hợp ${prTools.length} công cụ và phần mềm thuộc nhóm ${pr.label} trên Toolchoice, kèm mô tả và tính năng được ghi nhận.`,
       canonicalPath: routePath,
+      robots: 'noindex, follow',
       bodyHtml: `
         <section>
           <h1>Danh sách công cụ ${escapeHtml(pr.label)} (${prTools.length} công cụ)</h1>
@@ -503,11 +508,11 @@ function main() {
     writeRouteHtml(routePath, postHtml);
   }
 
-  // 6. Prerender Every Individual Tool Review Page (/tool/:slug)
+  // 6. Prerender Every Individual Tool Page (/tool/:slug) with noindex, follow
+  // Kept accessible for users and internal navigation, excluded from sitemap to avoid thin-page index bloat.
   for (const tool of tools) {
     const slug = getToolSlug(tool);
     const routePath = `/tool/${slug}`;
-    sitemapUrls.add(`${SITE_ORIGIN}${routePath}`);
 
     const review = buildToolEditorialReview(tool, tools);
 
@@ -531,10 +536,28 @@ function main() {
     const toolHtml = buildPageHtml(templateHtml, {
       title: `${tool.name}: thông tin, tính năng và danh mục | Toolchoice`,
       description: tool.short_description || tool.full_description,
-      canonicalPath: routePath, bodyHtml: toolBody,
+      canonicalPath: routePath,
+      robots: 'noindex, follow',
+      bodyHtml: toolBody,
     });
     writeRouteHtml(routePath, toolHtml);
   }
+
+  // 6b. Prerender dedicated 404.html so Vercel returns true HTTP 404 instead of Soft 404
+  const notFoundHtml = buildPageHtml(templateHtml, {
+    title: 'Không tìm thấy trang (404) | Toolchoice',
+    description: 'Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển trên Toolchoice.',
+    canonicalPath: '/404',
+    robots: 'noindex, nofollow',
+    bodyHtml: `
+      <section>
+        <h1>Không tìm thấy trang (404)</h1>
+        <p>Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.</p>
+        <p><a href="/">Về trang chủ Toolchoice</a> · <a href="/blog">Đọc Blog &amp; Cẩm nang</a></p>
+      </section>
+    `,
+  });
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
 
   // 7. Write complete sitemap.xml to both public/ and dist/
   const today = new Date().toISOString().split('T')[0];

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { listTools, getInitialTools } from '@/api/toolsClient';
 import { useQuery } from '@tanstack/react-query';
 import { Menu } from 'lucide-react';
@@ -68,7 +68,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead canonicalPath={pricingParam ? `/pricing/${pricingParam}` : '/'} title="Toolchoice - Danh mục công cụ và cẩm nang lựa chọn" description="Khám phá công cụ theo nhu cầu, đọc mô tả và tính năng được ghi nhận, tìm hướng dẫn lựa chọn và kiểm tra thông tin tại nhà cung cấp." />
+      <SEOHead
+        canonicalPath={pricingParam ? `/pricing/${pricingParam}` : '/'}
+        robots={pricingParam ? 'noindex, follow' : 'index, follow'}
+        title="Toolchoice - Danh mục công cụ AI, phần mềm tiện ích và cẩm nang lựa chọn"
+        description="Khám phá công cụ theo nhu cầu, đọc mô tả và tính năng được ghi nhận, tìm hướng dẫn lựa chọn và kiểm tra thông tin tại nhà cung cấp."
+      />
       <CommandSidebar
         activeCategory={activeCategory}
         onCategoryChange={(nextCategory) => {
@@ -129,6 +134,21 @@ export default function Home() {
             </div>
           ) : (
             <>
+              {!pricingFilter && !searchQuery.trim() && (
+                <section aria-label="Giới thiệu Toolchoice" className="mb-5 rounded-lg border border-border bg-card/60 p-4 space-y-2">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Danh mục công cụ AI, thiết kế, lập trình và cẩm nang lựa chọn bằng tiếng Việt
+                  </h2>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Toolchoice tổng hợp thông tin, phân loại theo nhu cầu và cung cấp cẩm nang thực hành giúp bạn tự đánh giá công cụ trước khi đăng ký. Mọi bảng giá và giới hạn gói nên được kiểm tra trực tiếp trên trang chính thức của nhà cung cấp.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pt-0.5">
+                    <Link to="/blog" className="font-medium text-primary hover:underline">Đọc Blog &amp; Cẩm nang chuyên sâu →</Link>
+                    <a href="/choosing-tools.html" className="text-muted-foreground hover:text-foreground hover:underline">Quy trình 5 bước chọn công cụ</a>
+                    <a href="/about.html" className="text-muted-foreground hover:text-foreground hover:underline">Về Toolchoice</a>
+                  </div>
+                </section>
+              )}
               <ToolGrid
                 tools={filteredTools}
                 isLoading={isLoading}

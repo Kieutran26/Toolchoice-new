@@ -31,7 +31,8 @@ export default function ToolDetailPage() {
     <div className="min-h-screen bg-background">
       <SEOHead title={`${tool.name}: thông tin, tính năng và danh mục`}
         description={tool.short_description || tool.full_description}
-        canonicalPath={`/tool/${getToolSlug(tool)}`} />
+        canonicalPath={`/tool/${getToolSlug(tool)}`}
+        robots="noindex, follow" />
       <CommandSidebar activeCategory={tool.category} categoryCounts={categoryCounts}
         isMobileOpen={isMobileOpen} onMobileClose={() => setIsMobileOpen(false)}
         onCategoryChange={(category) => navigate(category === 'all' ? '/' : `/category/${categoryToSlug(category)}`)}
@@ -71,18 +72,6 @@ export default function ToolDetailPage() {
             </table></div>
           </section>}
           <p><Link className="underline" to="/blog">Đọc cẩm nang và ví dụ thực hành</Link></p>
-          <aside aria-label="Quảng cáo" className="flex min-w-0 flex-col items-center gap-2 overflow-hidden border-t border-border pt-6">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Quảng cáo</span>
-            <iframe
-              key={slug}
-              title="Quảng cáo Adsterra"
-              src="/adsterra-detail-banner.html"
-              width="320"
-              height="50"
-              loading="lazy"
-              className="block max-w-full border-0"
-            />
-          </aside>
         </article>
         <SiteFooter />
       </div>

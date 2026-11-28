@@ -14,6 +14,12 @@
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/choosing-tools", "destination": "/choosing-tools.html" },
-    { "source": "/((?!ads\\.txt|robots\\.txt|sitemap\\.xml|.*\\.html$).*)", "destination": "/index.html" }
+    { "source": "/category/:category/:pricing", "destination": "/index.html" },
+    { "source": "/tool/:slug", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" }
   ]
 }

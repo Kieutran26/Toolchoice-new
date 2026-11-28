@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildToolEditorialReview, getToolSlug, getSafeWebsiteUrl } from '../src/lib/tool-content.js';
+import { buildToolEditorialReview, getToolSlug, getSafeWebsiteUrl, isAllowedTool, EXCLUDED_TOOL_IDS } from '../src/lib/tool-content.js';
 import { BLOG_POSTS } from '../src/data/blog-posts.js';
 const raw = JSON.parse(fs.readFileSync(new URL('../src/data/tools-snapshot.json', import.meta.url)));
-const records = raw.filter((item) => item.id !== 168).map((item) => ({
+const records = raw.filter(isAllowedTool).map((item) => ({
   id: item.id, name: item.name, category: String(item.category_text || 'Khác').split(';')[0].trim(),
   full_description: item.description, short_description: item.tagline,
   features: String(item.pros || '').split(/\r?\n|;|\u2022/).map((value) => value.trim()).filter(Boolean),
@@ -52,4 +52,20 @@ test('worked example includes its code, rendered preview and reference sources',
   assert.match(html, /background-image:linear-gradient/);
   assert.match(html, /developer.mozilla.org/);
   assert.match(html, /<pre/);
+});
+
+test('adsense policy hygiene: no Adsterra, no excluded tools, thin pages noindex, true 404 page', () => {
+  assert.equal(fs.existsSync(new URL('../public/adsterra-banner.html', import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL('../public/adsterra-detail-banner.html', import.meta.url)), false);
+  for (const id of EXCLUDED_TOOL_IDS) {
+    assert.equal(records.some((item) => Number(item.id) === id), false);
+  }
+  const sitemap = fs.readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+  assert.doesNotMatch(sitemap, /\/tool\//);
+  assert.doesNotMatch(sitemap, /\/pricing\//);
+  assert.match(sitemap, /\/blog\//);
+  const sampleTool = fs.readFileSync(new URL(`../dist/tool/${getToolSlug(records[0])}/index.html`, import.meta.url), 'utf8');
+  assert.match(sampleTool, /content="noindex, follow"/);
+  const notFound = fs.readFileSync(new URL('../dist/404.html', import.meta.url), 'utf8');
+  assert.match(notFound, /content="noindex, nofollow"/);
 });

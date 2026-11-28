@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, ChevronRight, Percent, Sparkles, Shuffle } from 'lucide-react';
+import { Search, ChevronRight, Percent, Sparkles, Shuffle, BookOpen } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { buildCategoryOptions, categoryToSlug, ALL_CATEGORY_ID } from "@/lib/tool-categories";
@@ -141,6 +141,20 @@ export default function CommandSidebar({ activeCategory, onCategoryChange, searc
 
           <div className="space-y-1.5">
             <Link
+              to="/blog"
+              onClick={() => onMobileClose?.()}
+              className={cn(
+                "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono font-bold tracking-[0.12em] transition-all duration-200 border",
+                isBlogActive
+                  ? "bg-primary/15 border-primary/40 text-primary shadow-sm"
+                  : "bg-secondary/40 border-border text-foreground/85 hover:bg-accent hover:text-foreground"
+              )}
+            >
+              <BookOpen className="w-4 h-4 flex-shrink-0" />
+              <span className="flex-1 text-left">BLOG &amp; CẨM NANG</span>
+            </Link>
+
+            <Link
               to="/deals"
               onClick={() => onMobileClose?.()}
               className={cn(
@@ -154,6 +168,13 @@ export default function CommandSidebar({ activeCategory, onCategoryChange, searc
               <span className="flex-1 text-left">DEALS &amp; ƯU ĐÃI</span>
               <Sparkles className="w-3.5 h-3.5 flex-shrink-0 animate-pulse" />
             </Link>
+          </div>
+
+          <div className="mt-3 pt-2 border-t border-dashed border-border px-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <a href="/choosing-tools.html" className="hover:text-foreground hover:underline">Cách chọn công cụ</a>
+            <a href="/about.html" className="hover:text-foreground hover:underline">Giới thiệu</a>
+            <a href="/contact.html" className="hover:text-foreground hover:underline">Liên hệ</a>
+            <a href="/privacy.html" className="hover:text-foreground hover:underline">Quyền riêng tư</a>
           </div>
 
         </nav>
