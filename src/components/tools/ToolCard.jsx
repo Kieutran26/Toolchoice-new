@@ -81,22 +81,13 @@ export default function ToolCard({ tool, onSelect, dimmed }) {
           </div>
 
           {/* Badges */}
-          <div className="flex items-center justify-between gap-1.5 flex-wrap pt-0.5">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <PricingBadge pricing={tool.pricing} />
-              {(tool.categories?.length ? tool.categories : [tool.category]).slice(0, 2).map((category) => (
-                <Badge key={category} variant="outline" className="text-[10px] font-mono tracking-wider px-1.5 py-0 h-5 border-border text-muted-foreground">
-                  {getCategoryLabel(category)}
-                </Badge>
-              ))}
-            </div>
-            <Link
-              to={`/tool/${toolSlug}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-[10px] font-mono font-semibold text-primary hover:underline ml-auto"
-            >
-              Thông tin chi tiết →
-            </Link>
+          <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+            <PricingBadge pricing={tool.pricing} />
+            {(tool.categories?.length ? tool.categories : [tool.category]).slice(0, 2).map((category) => (
+              <Badge key={category} variant="outline" className="text-[10px] font-mono tracking-wider px-1.5 py-0 h-5 border-border text-muted-foreground">
+                {getCategoryLabel(category)}
+              </Badge>
+            ))}
           </div>
         </div>
       </div>
