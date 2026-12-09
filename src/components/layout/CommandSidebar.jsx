@@ -72,12 +72,18 @@ export default function CommandSidebar({ activeCategory, onCategoryChange, searc
           <Link
             to="/"
             onClick={() => onMobileClose?.()}
-            className="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
+            className="flex items-center hover:opacity-90 transition-opacity"
           >
-            <img src="/logo.png" alt="Toolchoice" className="w-8 h-8 rounded" />
-            <div>
-              <span className="text-sm font-bold tracking-wider text-foreground font-mono block">TOOLCHOICE</span>
-            </div>
+            <img
+              src="/sidebar-logo.png"
+              alt="ToolChoice"
+              className="h-8 w-auto object-contain dark:hidden"
+            />
+            <img
+              src="/sidebar-logo-dark.png"
+              alt="ToolChoice"
+              className="h-8 w-auto object-contain hidden dark:block"
+            />
           </Link>
         </div>
 
