@@ -6,6 +6,8 @@ import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import ScrollToTop from './components/ScrollToTop';
+import PostHogPageView from './components/PostHogPageView';
+import { initPostHog } from '@/lib/posthog';
 import Home from '@/pages/Home';
 import CategoryPage from '@/pages/CategoryPage';
 import Deals from '@/pages/Deals';
@@ -60,6 +62,8 @@ const PublicApp = () => {
 };
 
 
+initPostHog();
+
 function App() {
   return (
     <ErrorBoundary>
@@ -68,6 +72,7 @@ function App() {
           <QueryClientProvider client={queryClientInstance}>
             <Router>
               <ScrollToTop />
+              <PostHogPageView />
               <PublicApp />
               <CookieConsentBanner />
             </Router>
