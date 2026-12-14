@@ -8,6 +8,12 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/category/seo", "destination": "/category/seo-analytics", "permanent": true },
+    { "source": "/pricing/free", "destination": "/pricing/mien-phi", "permanent": true },
+    { "source": "/pricing/freemium", "destination": "/pricing/free-trial", "permanent": true },
+    { "source": "/pricing/paid", "destination": "/pricing/tra-phi", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/about", "destination": "/about.html" },
     { "source": "/contact", "destination": "/contact.html" },
